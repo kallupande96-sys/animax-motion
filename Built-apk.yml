@@ -1,0 +1,87 @@
+
+name: Build debug APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PROJECT_ZIP: AnimaxMotion-Stage1-fixed.zip
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract project zip
+        run: |
+          mkdir -p project_workspace
+          if [ -f "$PROJECT_ZIP" ]; then
+            echo "Extracting $PROJECT_ZIP"
+            unzip -q -o "$PROJECT_ZIP" -d project_workspace
+          elif [ -f settings.gradle.kts ]; then
+            echo "$PROJECT_ZIP not found; using project files in repo root"
+            cp -r . /tmp/repo_copy
+            rm -rf /tmp/repo_copy/project_workspace /tmp/repo_copy/.git
+            cp -r /tmp/repo_copy/. project_workspace/
+          else
+            echo "ERROR: $PROJECT_ZIP not found in repository root. Files present:"
+            ls -la
+            exit 1
+          fi
+
+      - name: Find Android Gradle project root
+        id: root
+        run: |
+          settings=$(find project_workspace -name settings.gradle.kts -not -path '*/__MACOSX/*' | head -n 1)
+          if [ -z "$settings" ]; then
+            echo "ERROR: settings.gradle.kts not found. Workspace contents:"
+            find project_workspace -maxdepth 3
+            exit 1
+          fi
+          dir=$(dirname "$settings")
+          if [ ! -f "$dir/app/build.gradle.kts" ]; then
+            echo "ERROR: $dir/app/build.gradle.kts missing"
+            ls -R "$dir" | head -50
+            exit 1
+          fi
+          echo "Project root: $dir"
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK 34
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build debug APK
+        working-directory: ${{ steps.root.outputs.dir }}
+        run: gradle assembleDebug --stacktrace --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnimaxMotion-debug-apk
+          path: ${{ steps.root.outputs.dir }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload build reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: ${{ steps.root.outputs.dir }}/app/build/reports
+          if-no-files-found: ignore
