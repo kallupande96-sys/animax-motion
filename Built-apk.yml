@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      PROJECT_ZIP: AnimaxMotion-Stage1-fixed.zip
+      PROJECT_ZIP: unzip -q -o AnimaxMotion-Stage2-installfix.zip -d project_workspace
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
