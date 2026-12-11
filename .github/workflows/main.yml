@@ -21,7 +21,7 @@ jobs:
       - name: Extract Android project
         run: |
           mkdir -p project_workspace
-          unzip -q -o PROJECT_ZIP: AnimaxMotion-Stage2-installfix.zip -d project_workspace
+          unzip -q -o PROJECT_ZIP: PROJECT_ZIP: AnimaxMotion-Stage2.zip
 
       - name: Find project root
         id: root
