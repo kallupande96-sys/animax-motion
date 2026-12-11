@@ -44,10 +44,15 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+            - name: Extract Android project
+        run: |
+          mkdir -p project_workspace
+          unzip -q -o "AnimaxMotion-Stage2.zip" -d project_workspace
+
+          
+        
+      
+
 
       - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
