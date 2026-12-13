@@ -2,7 +2,7 @@ name: Build Stage 3 debug APK
 
 on:
   push:
-    branches: [main, master, stage-3]
+    branches: [main, master, Stage-3]
   workflow_dispatch:
 
 jobs:
