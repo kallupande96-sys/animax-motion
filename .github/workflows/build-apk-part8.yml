@@ -39,7 +39,7 @@ jobs:
             echo "$ZIP not found in the repository root, and no project at the root."; ls -la; exit 1
           fi
           grep -q "applicationId = \"$EXPECTED_PACKAGE\"" "$project_dir/app/build.gradle.kts" || { echo "applicationId mismatch"; exit 1; }
-          grep -q 'versionName = "0.3.8-stage3"' "$project_dir/app/build.gradle.kts" || { echo "This is not the Part 8 project"; exit 1; }
+          grep -q 'versionName = "0.3.9-stage3"' "$project_dir/app/build.gradle.kts" || { echo "This is not the Part 8 project"; exit 1; }
           echo "dir=$project_dir" >> "$GITHUB_OUTPUT"
           grep -n 'applicationId\|versionCode\|versionName' "$project_dir/app/build.gradle.kts"
 
